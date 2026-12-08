@@ -2479,6 +2479,12 @@ function normalizeEmail(email) {
   return email.trim().toLowerCase();
 }
 
+function maskEmail(email) {
+  const [localPart, domain] = normalizeEmail(email).split('@');
+  if (!localPart || !domain) return '[invalid-email]';
+  return `${localPart[0]}***@${domain}`;
+}
+
 // DEBUG: Funkcia pre testovanie whitespace
 function testWhitespace(value, name) {
   const isWhitespace = isWhitespaceOnly(value);
@@ -2690,6 +2696,7 @@ app.get('/api/verify-email', async (req, res) => {
 
 app.post('/api/login', async (req, res) => {
   const { email, password } = req.body;
+  const maskedEmail = maskEmail(email);
 
   try {
     const normalizedEmail = normalizeEmail(email);
@@ -2700,6 +2707,7 @@ app.post('/api/login', async (req, res) => {
 
       if (validPassword) {
         if (!user.verified) {
+          console.warn('[Login] Rejected: email not verified', { email: maskedEmail });
           return res.status(403).json({ message: 'Please verify your email before logging in.' });
         }
 
@@ -2715,8 +2723,10 @@ app.post('/api/login', async (req, res) => {
         req.session.role = userRole;
 
         if (DEBUG_LOGS) {
-          console.log('[Login] User authenticated:', {userId: user.id, role: userRole, email: user.email});
+          console.log('[Login] User authenticated:', { userId: user.id, role: userRole, email: maskedEmail });
         }
+
+        console.log('[Login] Success', { userId: user.id, email: maskedEmail });
 
         // VRÁTIME ROLE FRONTENDU (aby React vedel zobraziť menu)
         res.json({
@@ -2727,13 +2737,15 @@ app.post('/api/login', async (req, res) => {
         });
 
       } else {
+        console.warn('[Login] Rejected: invalid password', { email: maskedEmail });
         res.status(400).json({ message: 'Invalid password' });
       }
     } else {
+      console.warn('[Login] Rejected: user not found', { email: maskedEmail });
       res.status(404).json({ message: 'User not found' });
     }
   } catch (error) {
-    console.error('Error logging in:', error);
+    console.error('[Login] Error', { email: maskedEmail, error: error.message });
     res.status(500).json({ message: 'Failed to login', error: error.message });
   }
 });

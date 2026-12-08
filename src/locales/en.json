@@ -228,6 +228,7 @@
       "required": "Please fill in all fields.",
       "invalidEmail": "Please enter a valid email address.",
       "invalidCredentials": "Invalid email or password.",
+      "emailNotVerified": "Please verify your email address before logging in. Check your email inbox.",
       "failed": "Login failed. Please try again."
     },
     "alreadyLoggedIn": {

@@ -94,6 +94,8 @@ const Login = ({ onLoginSuccess }) => {
       if (error.response?.status === 400) {
         setError(t.login.errors.invalidCredentials);
         setShowForgotPassword(true);
+      } else if (error.response?.status === 403) {
+        setError(t.login.errors.emailNotVerified);
       } else {
         setError(t.login.errors.failed);
       }

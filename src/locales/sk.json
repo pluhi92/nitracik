@@ -225,6 +225,7 @@
       "required": "Vyplňte všetky polia.",
       "invalidEmail": "Zadajte platnú emailovú adresu.",
       "invalidCredentials": "Nesprávny email alebo heslo.",
+      "emailNotVerified": "Pred prihlásením si potvrďte emailovú adresu. Skontrolujte svoju emailovú schránku.",
       "failed": "Prihlásenie zlyhalo. Skúste to znova."
     },
     "alreadyLoggedIn": {
